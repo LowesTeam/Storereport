@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+ <head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Event Report</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&amp;display=swap" rel="stylesheet">
+  <script src="/_sdk/data_sdk.js"></script>
+  <style>
+        body { font-family: 'DM Sans', sans-serif; }
+    </style>
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.263.0/dist/umd/lucide.min.js" type="text/javascript"></script>
+  <script src="/_sdk/resizing_sdk.js" type="text/javascript"></script>
+ <script src="/_sdk/telemetry_sdk.js"></script></head>
+ <body data-template-id="__page-root" class="min-h-screen flex items-start justify-center p-4 pt-8">
+  <main class="w-full max-w-lg">
+   <header class="mb-6 text-center">
+    <h1 data-template-id="page-title" class="canva-text font-bold"></h1>
+    <p data-template-id="page-subtitle" class="canva-text mt-1"></p>
+    <p data-template-id="directed-to" class="canva-text mt-2 text-sm"></p>
+   </header>
+   <form id="report-form" data-template-id="form-card" class="canva-card rounded-2xl p-6 space-y-5 shadow-lg">
+    <div><label data-template-id="label-ambassador" class="canva-text block mb-1 font-medium" for="ambassador-name"></label> <input id="ambassador-name" type="text" required data-template-id="input-ambassador" class="canva-input w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+    </div>
+    <div><label data-template-id="label-store" class="canva-text block mb-1 font-medium" for="store-number"></label> <input id="store-number" type="text" required data-template-id="input-store" class="canva-input w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+    </div>
+    <div><label data-template-id="label-date" class="canva-text block mb-1 font-medium" for="event-date"></label> <input id="event-date" type="date" required class="w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+    </div>
+    <div><label data-template-id="label-manager" class="canva-text block mb-1 font-medium" for="manager-name"></label> <input id="manager-name" type="text" required data-template-id="input-manager" class="canva-input w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500">
+    </div>
+    <div><label data-template-id="label-actions" class="canva-text block mb-1 font-medium" for="actions-taken"></label> <textarea id="actions-taken" rows="3" required data-template-id="input-actions" class="canva-input w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+    </div>
+    <div><label data-template-id="label-learnings" class="canva-text block mb-1 font-medium" for="learnings"></label> <textarea id="learnings" rows="3" required data-template-id="input-learnings" class="canva-input w-full border border-gray-300 rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none"></textarea>
+    </div><button data-template-id="submit-btn" type="submit" class="canva-button w-full py-3 rounded-lg font-semibold transition-opacity"></button>
+   </form>
+   <div id="success-msg" class="hidden mt-6 text-center">
+    <div class="text-4xl mb-2">
+     ✅
+    </div>
+    <p data-template-id="success-text" class="canva-text font-semibold"></p>
+   </div>
+  </main>
+  <script src="/_sdk/editing_sdk.js"></script>
+  <script>
+        const form = document.getElementById('report-form');
+        const successMsg = document.getElementById('success-msg');
+        const submitBtn = form.querySelector('[data-template-id="submit-btn"]');
+
+        const handler = { onDataChanged() {} };
+
+        (async () => {
+            await window.dataSdk.init(handler);
+        })();
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            submitBtn.disabled = true;
+            submitBtn.style.opacity = '0.5';
+
+            const result = await window.dataSdk.create({
+                ambassador_name: document.getElementById('ambassador-name').value.trim(),
+                store_number: document.getElementById('store-number').value.trim(),
+                event_date: document.getElementById('event-date').value,
+                manager_name: document.getElementById('manager-name').value.trim(),
+                actions_taken: document.getElementById('actions-taken').value.trim(),
+                learnings: document.getElementById('learnings').value.trim(),
+                submitted_at: new Date().toISOString()
+            });
+
+            submitBtn.disabled = false;
+            submitBtn.style.opacity = '1';
+
+            if (result.isOk) {
+                form.classList.add('hidden');
+                successMsg.classList.remove('hidden');
+                setTimeout(() => {
+                    form.reset();
+                    form.classList.remove('hidden');
+                    successMsg.classList.add('hidden');
+                }, 2500);
+            } else {
+                const err = document.createElement('p');
+                err.className = 'text-red-600 text-sm mt-2 text-center';
+                err.textContent = 'Something went wrong. Please try again.';
+                form.appendChild(err);
+                setTimeout(() => err.remove(), 3000);
+            }
+        });
+    </script>
+ <script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'a0716d52bc59b9f2',t:'MTc4MDY4NjA5OA=='};var a=document.createElement('script');a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
